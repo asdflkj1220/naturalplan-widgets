@@ -1,0 +1,196 @@
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: transparent;
+  font-family: sans-serif;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  position: absolute;
+  width: 240px;
+  background: #fff;
+  border: 1px solid #c9a97a;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94),
+              opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.card-img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: #ede0ce;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b89a6a;
+  font-size: 11px;
+  overflow: hidden;
+}
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-body {
+  padding: 12px 14px;
+}
+.card-tag {
+  display: inline-block;
+  font-size: 10px;
+  border: 1px solid #c9a97a;
+  color: #8c6d42;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-bottom: 5px;
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5a3e2b;
+}
+
+.btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #c9a97a;
+  color: #8c6d42;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99;
+}
+.btn:hover { background: #f5ede0; }
+.btn-prev { left: 8px; }
+.btn-next { right: 8px; }
+
+.dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c9a97a;
+  opacity: 0.3;
+  cursor: pointer;
+}
+.dot.on { opacity: 1; }
+</style>
+
+<div class="carousel" id="c">
+  <button class="btn btn-prev" onclick="move(-1)">&#8592;</button>
+  <button class="btn btn-next" onclick="move(1)">&#8594;</button>
+</div>
+<div class="dots" id="dots"></div>
+
+<script>
+var data = [
+  { tag:'音波拉提', title:'自然微調案例 01', img:'' },
+  { tag:'皮秒雷射', title:'膚況改善紀錄 02', img:'' },
+  { tag:'電波緊實', title:'KOL體驗紀錄 03', img:'' },
+  { tag:'肉毒微整', title:'幼態美學案例 04', img:'' },
+  { tag:'水光療程', title:'補水光澤案例 05', img:'' },
+  { tag:'LPG雕塑', title:'體態雕塑紀錄 06', img:'' },
+  { tag:'音波拉提', title:'拉提緊緻案例 07', img:'' },
+  { tag:'皮秒雷射', title:'痘疤改善紀錄 08', img:'' },
+  { tag:'電波緊實', title:'緊實抗老案例 09', img:'' },
+  { tag:'肉毒微整', title:'五官調整案例 10', img:'' },
+  { tag:'水光療程', title:'肌膚修復紀錄 11', img:'' },
+  { tag:'LPG雕塑', title:'曲線雕塑案例 12', img:'' }
+];
+
+var cur = 0;
+var total = data.length;
+var track = document.getElementById('c');
+var dotsEl = document.getElementById('dots');
+
+// build cards
+data.forEach(function(d, i) {
+  var el = document.createElement('div');
+  el.className = 'card';
+  el.id = 'cd' + i;
+  el.innerHTML =
+    '<div class="card-img">' +
+      (d.img ? '<img src="' + d.img + '" alt="案例圖片">' : '成果圖片') +
+    '</div>' +
+    '<div class="card-body">' +
+      '<div class="card-tag">' + d.tag + '</div>' +
+      '<div class="card-title">' + d.title + '</div>' +
+    '</div>';
+  track.appendChild(el);
+});
+
+// build dots
+data.forEach(function(_, i) {
+  var d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.onclick = (function(idx){ return function(){ cur = idx; render(); }; })(i);
+  dotsEl.appendChild(d);
+});
+
+function render() {
+  var cards = document.querySelectorAll('.card');
+  cards.forEach(function(card, i) {
+    var offset = i - cur;
+    if (offset > total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+    var abs = Math.abs(offset);
+
+    if (abs > 2) {
+      card.style.opacity = '0';
+      card.style.zIndex = '0';
+      card.style.transform = 'translateX(' + (offset * 200) + 'px) scale(0.5)';
+      card.style.pointerEvents = 'none';
+      return;
+    }
+
+    var scale = offset === 0 ? 1 : 0.72;
+    var tx = offset * 210;
+    var opacity = abs === 0 ? 1 : abs === 1 ? 0.75 : 0;
+    var z = 10 - abs;
+
+    card.style.transform = 'translateX(' + tx + 'px) scale(' + scale + ')';
+    card.style.opacity = opacity;
+    card.style.zIndex = z;
+    card.style.pointerEvents = abs <= 1 ? 'auto' : 'none';
+  });
+
+  document.querySelectorAll('.dot').forEach(function(d, i) {
+    d.className = 'dot' + (i === cur ? ' on' : '');
+  });
+}
+
+function move(dir) {
+  cur = (cur + dir + total) % total;
+  render();
+}
+
+render();
+</script>
